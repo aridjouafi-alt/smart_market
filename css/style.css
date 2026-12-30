@@ -25,3 +25,7 @@ dialog{border:0;border-radius:14px;padding:22px;width:min(520px,94vw)}dialog::ba
 @media(max-width:800px){body{display:block}aside{height:auto;width:auto;padding:10px;z-index:5}.logo{padding:0 8px 8px}nav{display:flex;justify-content:space-around}nav a{flex-direction:column;gap:2px;font-size:11px;text-align:center;padding:6px}main{padding:14px}}
 .remark{margin:24px 4px 0;padding:10px 12px;border:1px solid var(--gold);border-radius:8px;font-size:13px;color:#ffe2b8}
 @media(max-width:800px){.remark{margin:8px 0 0;padding:6px 10px;font-size:11px}}
+.langs{display:flex;gap:4px;margin-top:18px}.langs button{margin:0;flex:1}
+th,td{text-align:start}.note{border-left:0;border-inline-start:4px solid var(--gold)}
+#toast{right:auto;inset-inline-end:18px}
+@media(max-width:800px){.langs{margin-top:8px}}

@@ -15,7 +15,7 @@ const badge = p => p.qty === 0 ? '<span class="badge out">Out of stock</span>' :
 function chart(id, type, labels, sets) {
   if (!window.Chart) return $('#' + id).parentNode.textContent = 'Connect to the internet to load charts.';
   const colors = ['#0b5e63', '#e8962e', '#8bbfc2'];
-  charts.push(new Chart($('#' + id), { type, data: { labels, datasets: sets.map(([label, data], i) => ({ label, data, backgroundColor: colors[i], borderColor: colors[i], tension: .3, pointRadius: 0 })) }, options: { maintainAspectRatio: false } }));
+  charts.push(new Chart($('#' + id), { type, data: { labels: labels.map(tr), datasets: sets.map(([label, data], i) => ({ label: tr(label), data, backgroundColor: colors[i], borderColor: colors[i], tension: .3, pointRadius: 0 })) }, options: { maintainAspectRatio: false } }));
 }
 
 // Sales helpers
@@ -117,7 +117,7 @@ const views = {
     const tabs = [['products', 'Products and inventory'], ['sales', 'Sales'], ['purchases', 'Purchases'], ['qr', 'QR codes']];
     const type = tab === 'sales' ? 'sale' : 'purchase';
     let body;
-    if (tab === 'products') body = card('Products', `<div class="row"><input id="q" placeholder="Search name or SKU"><select id="cat"><option value="">All categories</option>${[...new Set(P().map(p => p.cat))].map(c => `<option>${esc(c)}</option>`).join('')}</select><button id="add">Add product</button></div><div id="list"></div>`);
+    if (tab === 'products') body = card('Products', `<div class="row"><input id="q" placeholder="Search name or SKU"><select id="cat"><option value="">All categories</option>${[...new Set(P().map(p => p.cat))].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><button id="add">Add product</button></div><div id="list"></div>`);
     else if (tab === 'qr') body = card('Product QR codes (prototype)', table(['Product', 'SKU', ''], P().map(p => [esc(p.name), esc(p.sku), `<button class="sm" data-qr="${p.id}">View QR code</button>`])));
     else body = `<div class="row"><button id="new">${type === 'sale' ? 'Add sale' : 'Add purchase'}</button></div>` + card(type === 'sale' ? 'Sales history (latest 12)' : 'Purchase history (latest 12)', history(Store.data.tx.filter(t => t.type === type)));
     $('#view').innerHTML = `<h1>Management</h1><p class="mute">Manual operations. No assistant needed.</p><div class="row">${tabs.map(([k, l]) => `<button class="${k === tab ? '' : 'alt'}" data-tab="${k}">${l}</button>`).join('')}</div>${body}`;
@@ -130,7 +130,7 @@ const views = {
       $('#list').innerHTML = table(['Product', 'Category', 'SKU', 'Price', 'Qty', 'Min', 'Status', 'Actions'], P().filter(p => (p.name + p.sku).toLowerCase().includes(q) && (!c || p.cat === c)).map(p => [esc(p.name), esc(p.cat), esc(p.sku), money(p.price), p.qty, p.min, badge(p), `<button class="sm" data-edit="${p.id}">Edit</button><button class="sm alt" data-stock="${p.id}">Update stock</button><button class="sm alt" data-del="${p.id}">Delete</button>`]));
       document.querySelectorAll('[data-edit],[data-stock]').forEach(b => b.onclick = () => { productForm(Store.product(b.dataset.edit || b.dataset.stock)); if (b.dataset.stock) $('#modal [name=qty]').select(); });
       document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-        if (b.textContent !== 'Confirm delete') return b.textContent = 'Confirm delete';
+        if (!b.dataset.sure) { b.dataset.sure = 1; return b.textContent = 'Confirm delete'; }
         Store.data.products = P().filter(p => p.id !== b.dataset.del); Store.save(); render(); toast('Product deleted.');
       });
     };
@@ -158,7 +158,7 @@ const views = {
     $('#mic').onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return toast('Voice input is not supported here. Please type instead.');
-      const rec = new SR(); rec.lang = 'en-US';
+      const rec = new SR(); rec.lang = { en: 'en-US', ar: 'ar-SA', dz: 'ar-DZ' }[LANG];
       rec.onresult = e => $('#say').value = e.results[0][0].transcript;
       rec.onerror = e => toast(`Voice input failed (${e.error}). You can type instead.`);
       rec.onend = () => $('#mic')?.classList.remove('listen');
